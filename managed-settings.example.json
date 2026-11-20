@@ -1,0 +1,14 @@
+{
+  "_comment": "Example of what FinTechCo security would push to every laptop via MDM (macOS: /Library/Application Support/ClaudeCode/managed-settings.json). Developers cannot override it. Verify current keys in the Claude Code settings docs before using.",
+  "permissions": {
+    "deny": [
+      "Read(**/.env)",
+      "Read(**/customers_pii/**)",
+      "Bash(curl:*)"
+    ],
+    "disableBypassPermissionsMode": "disable"
+  },
+  "env": {
+    "CLAUDE_CODE_USE_BEDROCK": "1"
+  }
+}
