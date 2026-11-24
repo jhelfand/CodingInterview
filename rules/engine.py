@@ -20,8 +20,8 @@ def _r12_cross_border_large(p, ctx):  # R-12: cross-border over $3,000
     return p.cross_border and p.amount > 3_000
 
 
-def _r17_velocity(p, ctx):          # R-17: more than 12 payments in the last hour
-    return p.txns_last_hour > 12
+def _r17_velocity(p, ctx):          # R-17: more than 8 payments in the last hour
+    return p.txns_last_hour > 8
 
 
 RULES = {
