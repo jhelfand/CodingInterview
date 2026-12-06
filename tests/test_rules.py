@@ -39,3 +39,14 @@ def test_sanctioned_payment_is_declined():
 
 def test_clean_payment_is_approved():
     assert score(make())["decision"] == "approve"
+
+
+def test_sanctions_screened_once_per_payment(monkeypatch):
+    # Regression for the 2026-12-11 /score p99 incident: COMP-311 re-screened
+    # the counterparty once per rule (5x the paid ~10 ms vendor call).
+    from rules import sanctions
+    calls = []
+    real = sanctions.lookup
+    monkeypatch.setattr(sanctions, "lookup", lambda cp: calls.append(cp) or real(cp))
+    evaluate(make(counterparty="ACME-SHELL-LTD", amount=15_000))
+    assert calls == ["ACME-SHELL-LTD"]
