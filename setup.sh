@@ -6,11 +6,14 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 REPO_URL="$(git remote get-url origin)"
+DEMO_START=9f4b8e62bc3f38a67627c624a9dfd2ab232e55d6   # "COMP-311" commit = starting state
 if [ ! -d fintechco-demo/.git ]; then
-  git clone "$REPO_URL" fintechco-demo
+  git clone -q -b main "$REPO_URL" fintechco-demo
 fi
 cd fintechco-demo
-git fetch -q origin 'refs/tags/*:refs/tags/*' '+refs/heads/beat-7-done:refs/heads/beat-7-done' 2>/dev/null || git fetch -q --tags origin
+git fetch -q origin '+refs/heads/beat-7-done:refs/heads/beat-7-done' 2>/dev/null || true
+git fetch -q --tags origin 2>/dev/null || true
+git rev-parse -q --verify refs/tags/demo-start >/dev/null || git tag demo-start "$DEMO_START"
 mkdir -p logs
 cp ../seed/logs/latency.log logs/latency.log
 if [ ! -f .env ]; then
