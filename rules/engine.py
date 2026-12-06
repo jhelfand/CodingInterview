@@ -35,11 +35,12 @@ RULES = {
 
 def evaluate(payment) -> list[str]:
     """Return the IDs of every rule the payment triggers."""
+    # Screen once per payment: the sanctions lookup is a paid ~10 ms network
+    # call (see CLAUDE.md). COMP-311: every rule decision sees the same
+    # screening result, so it can be attached to each rule's audit entry.
+    ctx = {"sanctioned": sanctions.lookup(payment.counterparty)}
     triggered = []
     for rule_id, rule in RULES.items():
-        # COMP-311: re-screen the counterparty for each rule so every rule
-        # decision has its own screening result in the audit trail
-        ctx = {"sanctioned": sanctions.lookup(payment.counterparty)}
         if rule(payment, ctx):
             triggered.append(rule_id)
     return triggered
