@@ -18,4 +18,4 @@ cd ~/fintechco/demo-kit && ./setup.sh      # clones main into fintechco-demo/, r
 cd fintechco-demo                          # expect: 1 failed, 24 passed
 ```
 
-Then follow `BUILD-WITH-CLAUDE-CODE.md` from Phase 0 (skip the unzip line) and `DEMO-SCRIPT.md`.
+For the live run, follow `CLICK-PATH.md`. To build and rehearse, follow `BUILD-WITH-CLAUDE-CODE.md` from Phase 0 (skip the unzip line) and `DEMO-SCRIPT.md`.
