@@ -24,4 +24,8 @@ SANCTIONS_API_KEY=FAKE-sk-demo-0000000000000000
 ENV
 fi
 echo "Ready: $(pwd)"
-python3 -m pytest -q 2>/dev/null | tail -1 || echo "Install pytest: python3 -m pip install pytest pandas matplotlib"
+if python3 -c "import pytest" 2>/dev/null; then
+  python3 -m pytest -q 2>/dev/null | tail -1 || true   # expect: 1 failed, 24 passed
+else
+  echo "Install test deps first: python3 -m pip install pytest pandas matplotlib"
+fi
