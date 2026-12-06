@@ -14,6 +14,9 @@ cd fintechco-demo
 git fetch -q origin '+refs/heads/beat-7-done:refs/heads/beat-7-done' 2>/dev/null || true
 git fetch -q --tags origin 2>/dev/null || true
 git rev-parse -q --verify refs/tags/demo-start >/dev/null || git tag demo-start "$DEMO_START"
+# Rehearsals and the live demo must never push to GitHub (the incident-triage skill says
+# "open it for review", and Claude may push a branch or open a PR). Fetch still works.
+git remote set-url --push origin "PUSH-DISABLED-demo-clone"
 mkdir -p logs
 cp ../seed/logs/latency.log logs/latency.log
 if [ ! -f .env ]; then
