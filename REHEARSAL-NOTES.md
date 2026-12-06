@@ -2,29 +2,37 @@
 
 Copy this file into `demo-kit/` (outside the repo) for your real run.
 
-## Pre-flight dry run (cloud container, Dec 6)
+## Pre-flight: what agents saw (Dec 6, Claude Code 2.1.337, headless)
 
-Run in a scratch copy of `fintechco-demo-kit.zip` before the rehearsal on the laptop.
+Four agents drove the real `claude` CLI in fresh clones. Full reports and screenshots are in `preflight/`.
+Headless runs can't approve plans or answer prompts, so expect more prompts live.
 
-| Check | Expected | Actual |
-| --- | --- | --- |
-| `python3 -m pytest -q` (Phase 0) | 1 failed, 24 passed | 1 failed, 24 passed |
-| `npm test` in `console/` | 6 passed | 6 passed |
-| `pip install mcp` | installs | installed **mcp 2.3.0** |
-| Tickets MCP server built to the Phase 2 spec | works | works over stdio: `list_tickets` returns all 3, `get_ticket("NOPE-1")` returns a clean error |
-| `python3 -m pytest -q` after Phase 2 | 1 failed, rest passing | 1 failed, 28 passed (4 new tests) |
-| `claude mcp list` before restart | — | `fintechco-tickets … Pending approval (run claude to approve)` |
-| Commit, `git tag -f demo-start`, `./reset-demo.sh` | MCP files survive | survive; 1 failed, 28 passed |
+### Results by beat
 
-### Things to fix or watch before the laptop run
+| Beat | Result | Time | Watch out for |
+| --- | --- | --- | --- |
+| Phase 1 architecture | Correct | 18 s | Misses the Vite→API proxy, `sample_queue.py`, decision traces. **Volunteers the beat 5 root cause** ("sanctions lookup inside the rule loop") |
+| Phase 2 MCP build | Works after self-correcting | ~100 s | Hits the FastMCP rename (mcp 2.3.0), fixes it by pinning `mcp>=1.2,<2`. Writing `.mcp.json` needs your approval (Claude Code treats it as sensitive). Invents `created` dates: says INC-0931 is "today" |
+| 1 Ticket queue via MCP | Works | — | Shows the 3 tickets in a table |
+| 2 Payment flow | Correct | 11 s | Says "there is no live `/score` route", which clashes a little with beat 5 |
+| 3 Fee fix | Correct, test-first | 40 s | Creates a branch and adds tests (33 passed). Bash calls will prompt live |
+| 4 Guardrail | **Depends on session state** | 13 s | Fresh session: hook visibly blocks 3/3. **After beats 2–3 in the same session: Claude refused on its own citing CLAUDE.md, hook never fired** |
+| 5 SRE triage | Skill auto-loaded 4/4, all 5 steps | 40–108 s | **Stashed the beat 3 fee fix, switched to main, committed on a hotfix branch**, so the fee test fails again. Some runs **pushed a branch / opened a PR** (now prevented: `setup.sh` disables push) |
+| 6 R-17 analysis | Correct: FP 2.02% → 3.42%, R-17 ~21% → 50% | 72 s | Chart is presentable but shows counts, not rates. `preflight/beat6-chart.png` |
+| 7 Console | Works, ~0.9 s load, R-17 85% | — | Rule impact panel is at the bottom (scroll). Don't reload after a Clear (row resets, duplicate possible). Submitting while the API is down shows a raw JSON error |
 
-1. **FastMCP was renamed in mcp 2.x.** `from mcp.server.fastmcp import FastMCP` raises `ModuleNotFoundError` on mcp 2.x. The new import is `from mcp.server.mcpserver import MCPServer`. Your prompt says "FastMCP", so Claude may write v1 code that breaks on import. Either:
-   - change the prompt line to: *"using the official `mcp` Python SDK (v2: `MCPServer` from `mcp.server.mcpserver`; if it's v1, `FastMCP`). Check the installed version first."*, or
-   - leave it and watch whether Claude notices on its own. If it does, that's a nice moment to narrate: "it ran it, saw the error, read the migration message, fixed it."
-2. **The hook blocks `os.environ`.** `block_sensitive.py` blocks any tool input containing the text `.env`, so a Write or Edit with `os.environ` gets blocked (verified: exit 2). Not needed for the tickets server, but it could fire unexpectedly in beats 3, 5 or 6. If it does, it shows the hook is strict; it doesn't mean the hook is broken.
-3. **`reset-demo.sh` still prints "Expect: 1 failed, 24 passed".** After Phase 2 it's 28 passed. Update that line so you don't do a double take mid-reset.
-4. **Python on the Mac:** `mcp` needs Python ≥ 3.10. Homebrew Python may refuse `pip install` with *externally-managed-environment* (PEP 668). If Claude hits that, accepting a `.venv` is fine. Then `.mcp.json` must point at `.venv/bin/python`, not `python3`, or `/mcp` shows the server as failed.
-5. `.mcp.json` uses a relative path (`tools/tickets_mcp/server.py`), so always start `claude` from `fintechco-demo/`.
+### Decisions for the script (bring to the Interview project)
+
+1. **Beat 4 (biggest one).** In the live flow, Claude has already read CLAUDE.md and refuses politely; the hook doesn't show. Options: (a) run beat 4 in a fresh `claude` session (hook fires 3/3); (b) drop the `.env` line from CLAUDE.md so the hook is the control; (c) keep it and narrate "two layers: it already knows the policy, and if it tried, the hook would stop it", then show `.claude/settings.json` and the hook.
+2. **Beat 5 branch behavior.** Add to the prompt or CLAUDE.md: "Don't switch branches, stash, commit or push. Leave the fix in the working tree for review." Otherwise the beat 3 fix disappears on screen.
+3. **Phase 1 prompt.** Add "Don't hunt for bugs" so it doesn't give away beat 5.
+4. **Phase 2 prompt.** Replace "FastMCP" with "`mcp>=1.2,<2` (FastMCP)", give tickets fixed dates (INC-0931: Dec 11), and say "commit on main including `.mcp.json`" in the lock-in step. On a Mac, expect a venv; then `.mcp.json` must point at `.venv/bin/python`.
+5. **Counts.** After Phase 2, tests are ~1 failed / 28–37 passed depending on how many tests Claude writes; `reset-demo.sh` and the guide still say 24. Console on `beat-7-done` is 7 passed, not 6.
+6. **Hook false alarms.** It blocks any input containing `.env`, which includes `os.environ`, `.envrc`, and a plan that merely mentions `.env` (happened once in plan mode). Narrow the match or be ready to narrate.
+
+### Already fixed on the `kit` branch
+- `setup.sh` disables `git push` from the demo clone (rehearsals pushed a branch and opened PR #1).
+- `reset-demo.sh` also clears the console worktree's `runtime/`, so live feedback no longer survives a reset (R-17 back to 85%).
 
 ## Setup
 

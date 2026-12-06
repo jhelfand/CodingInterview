@@ -7,5 +7,7 @@ git checkout -q main
 git reset -q --hard demo-start
 git clean -qfd
 rm -rf charts runtime
+# Beat 7 console worktree keeps its own live feedback; clear it too so R-17 reads 85% again.
+rm -rf ../fintechco-console/runtime
 echo "Reset to demo-start. Expect: 1 failed, 24 passed. Restart the API if it was running."
 python3 -m pytest -q 2>/dev/null | tail -1 || true
