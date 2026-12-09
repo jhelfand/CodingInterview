@@ -4,3 +4,5 @@ __pycache__/
 charts/
 .env
 logs/*.log
+node_modules/
+console/dist/

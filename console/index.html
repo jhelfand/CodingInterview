@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FinTechCo fraud review</title>
+  <link rel="stylesheet" href="/src/styles.css" />
+</head>
+<body>
+  <header class="bar">
+    <div class="brand"><span class="mark">F</span> FinTechCo <span class="sub">Fraud review</span></div>
+    <div class="who">Analyst view · synthetic data</div>
+  </header>
+  <main class="wrap">
+    <section class="head">
+      <h1>Review queue</h1>
+      <p class="lede">Payments the rules engine and fraud model sent for a human decision.</p>
+    </section>
+    <section class="stats" id="stats"></section>
+    <section class="panel">
+      <table class="queue">
+        <thead>
+          <tr><th>Payment</th><th>Counterparty</th><th class="num">Amount</th><th>Risk</th><th>Rules</th><th>Model decision</th><th></th></tr>
+        </thead>
+        <tbody id="rows"><tr><td colspan="7" class="empty">Loading queue…</td></tr></tbody>
+      </table>
+    </section>
+    <section id="extra"></section>
+  </main>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
