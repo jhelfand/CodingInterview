@@ -5,8 +5,11 @@ Run from the repo root: python3 -m api.server   (serves on http://127.0.0.1:8000
 import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+from api import feedback
 from api.sample_queue import QUEUE
 from api.score import score
+
+MAX_BODY = 4096
 
 
 def review_queue() -> list[dict]:
@@ -22,6 +25,11 @@ def review_queue() -> list[dict]:
 ROUTES = {
     "/api/health": lambda: {"status": "ok"},
     "/api/queue": review_queue,
+    "/api/feedback/summary": feedback.summary,
+}
+
+POST_ROUTES = {
+    "/api/feedback": feedback.record,
 }
 
 
@@ -32,6 +40,21 @@ class Handler(BaseHTTPRequestHandler):
             self._send(404, {"error": "not found"})
             return
         self._send(200, route())
+
+    def do_POST(self):
+        route = POST_ROUTES.get(self.path.split("?")[0])
+        if route is None:
+            self._send(404, {"error": "not found"})
+            return
+        length = int(self.headers.get("Content-Length", 0))
+        if length > MAX_BODY:
+            self._send(413, {"error": "request too large"})
+            return
+        try:
+            body = json.loads(self.rfile.read(length) or b"{}")
+            self._send(201, route(body))
+        except (json.JSONDecodeError, feedback.FeedbackError) as err:
+            self._send(400, {"error": str(err)})
 
     def _send(self, status: int, body) -> None:
         data = json.dumps(body).encode()
