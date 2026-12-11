@@ -35,5 +35,11 @@ RULES = {
 
 def evaluate(payment) -> list[str]:
     """Return the IDs of every rule the payment triggers."""
-    ctx = {"sanctioned": sanctions.lookup(payment.counterparty)}
-    return [rule_id for rule_id, rule in RULES.items() if rule(payment, ctx)]
+    triggered = []
+    for rule_id, rule in RULES.items():
+        # COMP-311: re-screen the counterparty for each rule so every rule
+        # decision has its own screening result in the audit trail
+        ctx = {"sanctioned": sanctions.lookup(payment.counterparty)}
+        if rule(payment, ctx):
+            triggered.append(rule_id)
+    return triggered
