@@ -1,3 +1,4 @@
+import { renderRuleImpact, type RuleImpact } from "./ruleImpact";
 import { renderFeedback, sendFeedback, validateComment, type Action, type FeedbackSummary } from "./feedback";
 import { formatMoney, formatRisk, riskBand, summarize, type QueueRow } from "./format";
 
@@ -96,5 +97,17 @@ async function load(): Promise<void> {
   }
 }
 
+async function loadRuleImpact(): Promise<void> {
+  const el = document.querySelector<HTMLElement>("#extra")!;
+  try {
+    const res = await fetch("/api/rule-impact");
+    if (!res.ok) throw new Error(`API returned ${res.status}`);
+    renderRuleImpact(el, (await res.json()) as RuleImpact);
+  } catch (err) {
+    el.innerHTML = `<p class="error">Couldn't load rule impact (${esc((err as Error).message)})</p>`;
+  }
+}
+
 load();
 loadFeedback();
+loadRuleImpact();

@@ -5,6 +5,7 @@ Run from the repo root: python3 -m api.server   (serves on http://127.0.0.1:8000
 import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+from analytics.rule_impact import rule_impact
 from api import feedback
 from api.sample_queue import QUEUE
 from api.score import score
@@ -26,6 +27,7 @@ ROUTES = {
     "/api/health": lambda: {"status": "ok"},
     "/api/queue": review_queue,
     "/api/feedback/summary": feedback.summary,
+    "/api/rule-impact": rule_impact,
 }
 
 POST_ROUTES = {

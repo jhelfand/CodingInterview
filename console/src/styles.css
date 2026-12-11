@@ -62,3 +62,15 @@ h3 { font-size: 14px; margin: 8px 0; color: var(--soft); font-weight: 600; }
 .tag.clear { background: var(--low-bg); color: var(--low); }
 .tag.escalate { background: var(--high-bg); color: var(--high); }
 .live { font-size: 11px; color: var(--brand); font-weight: 600; margin-left: 4px; }
+.ri { padding: 18px 20px; }
+.ri-row { display: grid; grid-template-columns: 56px minmax(0, 1fr) 150px; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); }
+.ri-row.changed .ri-id { color: var(--high); font-weight: 600; }
+.ri-id { font-family: ui-monospace, Menlo, monospace; font-size: 13px; }
+.ri-bars { display: grid; gap: 4px; }
+.ri-bar { height: 10px; border-radius: 3px; min-width: 2px; }
+.ri-bar.before, .ri-key i.before { background: #9aa4b1; }
+.ri-bar.after, .ri-key i.after { background: var(--brand); }
+.ri-val { text-align: right; font-variant-numeric: tabular-nums; font-size: 14px; }
+.ri-val em { font-style: normal; font-weight: 600; margin-left: 6px; }
+.ri-key { color: var(--soft); font-size: 13px; margin: 10px 0 0; }
+.ri-key i { display: inline-block; width: 12px; height: 10px; border-radius: 2px; margin: 0 4px 0 10px; vertical-align: middle; }
